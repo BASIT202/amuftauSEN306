@@ -1,0 +1,96 @@
+public class CustomerRefactored {
+
+    private static final double DISCOUNT_TYPE_1 = 0.10;
+    private static final double DISCOUNT_TYPE_2 = 0.20;
+    private static final int    VALID_TYPE_MIN   = 1;
+    private static final int    VALID_TYPE_MAX   = 2;
+
+    static class Customer {
+        String name;
+        String address;
+        double outstandingBalance;
+        int    customerType;
+        String email;
+        boolean isVip;
+
+        Customer(String name, String address, double outstandingBalance,
+                 int customerType, String email, boolean isVip) {
+            this.name               = name;
+            this.address            = address;
+            this.outstandingBalance = outstandingBalance;
+            this.customerType       = customerType;
+            this.email              = email;
+            this.isVip              = isVip;
+        }
+    }
+
+    static double calculateOrderTotal(double[] orders) {
+        if (orders == null || orders.length == 0) {
+            return 0.0;
+        }
+        double sum = 0;
+        for (double amount : orders) {
+            if (amount < 0) {
+                throw new IllegalArgumentException(
+                    "Order amount cannot be negative: " + amount);
+            }
+            sum += amount;
+        }
+        return sum;
+    }
+
+    static double applyDiscount(double subtotal, int customerType) {
+        if (customerType < VALID_TYPE_MIN || customerType > VALID_TYPE_MAX) {
+            throw new IllegalArgumentException(
+                "Invalid customer type: " + customerType +
+                ". Must be " + VALID_TYPE_MIN + " or " + VALID_TYPE_MAX + ".");
+        }
+        double discountRate = (customerType == 1) ? DISCOUNT_TYPE_1 : DISCOUNT_TYPE_2;
+        return subtotal - subtotal * discountRate;
+    }
+
+    static String buildGreetingMessage(Customer customer, double total) {
+        String msg = "Hello " + customer.name + " of " + customer.address
+                     + ", your total is " + total;
+        if (customer.isVip) {
+            msg += " (VIP)";
+        }
+        return msg;
+    }
+
+    static void notifyCustomer(Customer customer, String message) {
+        System.out.println(message);
+        if (customer.email != null && !customer.email.isEmpty()) {
+            sendEmail(customer.email, message);
+        }
+    }
+
+    static Customer processCustomer(Customer customer, double[] orders) {
+        double subtotal = calculateOrderTotal(orders);
+        double total    = applyDiscount(subtotal, customer.customerType);
+        String message  = buildGreetingMessage(customer, total);
+        notifyCustomer(customer, message);
+        customer.outstandingBalance = total;
+        return customer;
+    }
+
+    static void sendEmail(String email, String message) {
+        System.out.println("[EMAIL to " + email + "]: " + message);
+    }
+
+    public static void main(String[] args) {
+        Customer c = new Customer(
+            "Alice",
+            "Lagos",
+            0.0,
+            2,
+            "alice@mail.com",
+            true
+        );
+
+        double[] orders = {100.0, 250.0, 50.0};
+
+        Customer updated = processCustomer(c, orders);
+        System.out.println("Updated balance: " + updated.outstandingBalance);
+    }
+}
